@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Priority Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Titlebar -->
+<div class="titlebar">
+
+  <!-- Left: Logo + Title -->
+  <div class="titlebar-brand">
+    <div class="titlebar-logo">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bg-grad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1a3a6e"/>
+            <stop offset="100%" stop-color="#0d1f40"/>
+          </linearGradient>
+          <linearGradient id="bar1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff453a"/>
+            <stop offset="100%" stop-color="#ff6b63"/>
+          </linearGradient>
+          <linearGradient id="bar2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#ff9f0a"/>
+            <stop offset="100%" stop-color="#ffbe4d"/>
+          </linearGradient>
+          <linearGradient id="bar3" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#30d158"/>
+            <stop offset="100%" stop-color="#62e88a"/>
+          </linearGradient>
+          <linearGradient id="bolt-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffd60a"/>
+            <stop offset="100%" stop-color="#ff9f0a"/>
+          </linearGradient>
+          <filter id="glow">
+            <feGaussianBlur stdDeviation="1.5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Rounded square background -->
+        <rect width="36" height="36" rx="9" fill="url(#bg-grad)"/>
+        <rect width="36" height="36" rx="9" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.75"/>
+        <!-- Inner shine -->
+        <rect x="0.5" y="0.5" width="35" height="17" rx="8.5" fill="rgba(255,255,255,0.04)"/>
+
+        <!-- Priority bars -->
+        <rect x="7" y="9" width="14" height="3.5" rx="1.75" fill="url(#bar1)" filter="url(#glow)"/>
+        <rect x="7" y="15" width="10" height="3.5" rx="1.75" fill="url(#bar2)" filter="url(#glow)"/>
+        <rect x="7" y="21" width="7" height="3.5" rx="1.75" fill="url(#bar3)" filter="url(#glow)"/>
+
+        <!-- Lightning bolt (priority/urgency icon) -->
+        <path d="M26 7 L21 18 L24.5 18 L22 29 L30 15 L26 15 Z" fill="url(#bolt-grad)" filter="url(#glow)"/>
+      </svg>
+    </div>
+    <div class="titlebar-title">
+      <span class="title-text" id="app-title">שולחן עדיפות</span>
+      <span class="title-sub">ניהול משימות</span>
+    </div>
+  </div>
+
+  <!-- Center: Clock + Date -->
+  <div class="titlebar-clock">
+    <div class="titlebar-flip-clock">
+      <div class="tb-flip-card" id="tbh1">0</div>
+      <div class="tb-flip-card" id="tbh2">0</div>
+      <div class="tb-flip-sep">:</div>
+      <div class="tb-flip-card" id="tbm1">0</div>
+      <div class="tb-flip-card" id="tbm2">0</div>
+    </div>
+  </div>
+
+  <!-- Right: Stats + Lang -->
+  <div class="titlebar-right">
+    <div class="titlebar-stats">
+      <div class="stat-pill"><span class="dot" style="background:var(--red)"></span><span id="st-critical">0</span> <span data-i18n="critical-label">critical</span></div>
+      <div class="stat-pill"><span class="dot" style="background:var(--blue)"></span><span id="st-open">0</span> <span data-i18n="open-label">open</span></div>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" id="btn-he" onclick="setLang('he')">עב</button>
+    </div>
+  </div>
+
+</div>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Date Display -->
+    <div style="padding:18px 16px 14px;border-bottom:1px solid var(--border);text-align:center;">
+      <div class="clock-date" id="sidebar-weekday"></div>
+      <div class="clock-day" id="sidebar-daynum"></div>
+      <div style="font-size:12px;font-weight:500;color:var(--text2);letter-spacing:0.2px;" id="sidebar-monthyear"></div>
+    </div>
+
+    <!-- Add Task Form -->
+    <div class="form-section">
+      <div class="section-header" data-i18n="new-task">New Task</div>
+
+      <div class="title-input-wrap">
+        <textarea class="input-field" id="inp-title" rows="2" data-i18n-placeholder="task-title-ph" placeholder="כותרת משימה… (↓ לבחירה מהירה)" autocomplete="off" style="resize:vertical;min-height:42px;"></textarea>
+        <div class="preset-dropdown" id="preset-dropdown"></div>
+        <div style="display:flex;justify-content:center;margin-top:4px;">
+          <button class="sort-gear-btn" onclick="openSortModal('presets')" title="ערוך רשימה">⚙ ערוך רשימה</button>
+        </div>
+      </div>
+      <div class="notes-wrap" style="position:relative;">
+        <textarea class="input-field" id="inp-note" data-i18n-placeholder="notes-ph" placeholder="הערות (אופציונלי)…" onfocus="showNoteSuggestions()" onblur="hideNoteSuggestions()"></textarea>
+        <div class="note-suggestions" id="note-suggestions"></div>
+        <div style="display:flex;justify-content:center;margin-top:4px;">
+          <button class="sort-gear-btn" onclick="openSortModal('notes')" title="ערוך רשימה">⚙ ערוך רשימה</button>
+        </div>
+      </div>
+
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;margin-top:2px;">לקוח / תעודה</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <input class="input-field" id="inp-client" type="text" placeholder="שם לקוח…" style="font-size:12px;" />
+        <input class="input-field" id="inp-docnum" type="text" placeholder="מס׳ תעודה / חשבונית…" style="font-size:12px;" />
+      </div>
+
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;margin-top:2px;">📧 שליחת עדכון למייל</div>
+      <div style="position:relative;">
+        <div class="email-input-wrap" id="email-input-wrap" onclick="document.getElementById('email-raw-input').focus()">
+          <div id="email-badges"></div>
+          <input class="email-badge-input" id="email-raw-input" type="email" placeholder="הוסף כתובת מייל…" autocomplete="off" />
+        </div>
+        <div class="email-suggestions" id="email-suggestions"></div>
+      </div>
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:11px;color:var(--text2);margin-top:-4px;">
+        <input type="checkbox" id="chk-include-priority" style="width:14px;height:14px;accent-color:var(--blue);cursor:pointer;" />
+        כלול עדיפות במייל
+      </label>
+
+      <div>
+        <div class="field-label-inline" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;" data-i18n="priority">Priority</div>
+        <div class="priority-row">
+          <button class="pri-btn" data-p="critical" onclick="selP('critical')">
+            <span class="swatch" style="background:var(--red)"></span><span data-i18n="critical">Critical</span>
+          </button>
+          <button class="pri-btn" data-p="high" onclick="selP('high')">
+            <span class="swatch" style="background:var(--orange)"></span><span data-i18n="high">High</span>
+          </button>
+          <button class="pri-btn" data-p="medium" onclick="selP('medium')">
+            <span class="swatch" style="background:var(--yellow)"></span><span data-i18n="medium">Medium</span>
+          </button>
+          <button class="pri-btn" data-p="low" onclick="selP('low')">
+            <span class="swatch" style="background:var(--green)"></span><span data-i18n="low">Low</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="row-two">
+        <div>
+          <div class="field-label-inline" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;" data-i18n="due-date">Due Date</div>
+          <input class="input-field" id="inp-due" type="date" style="padding:7px 10px;font-size:12px;" />
+        </div>
+        <div>
+          <div class="field-label-inline" style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:6px;" data-i18n="category">Category</div>
+          <select class="input-field sort-select" id="inp-cat" style="padding:7px 10px;font-size:12px;width:100%;">
+            <option value="" data-i18n="none">None</option>
+            <option data-i18n="work">Work</option>
+            <option data-i18n="personal">Personal</option>
+            <option data-i18n="finance">Finance</option>
+            <option data-i18n="health">Health</option>
+            <option data-i18n="follow-up">Follow-up</option>
+            <option data-i18n="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="add-btn" onclick="addTask()" data-i18n="add-task" title="Ctrl+Enter">Add Task</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="content">
+    <div class="toolbar">
+      <div class="seg-control" id="filter-control">
+        <button class="seg-btn active" data-f="all" onclick="setFilter('all',this)" data-i18n="all">All</button>
+        <button class="seg-btn" data-f="critical" onclick="setFilter('critical',this)" data-i18n="critical">Critical</button>
+        <button class="seg-btn" data-f="high" onclick="setFilter('high',this)" data-i18n="high">High</button>
+        <button class="seg-btn" data-f="medium" onclick="setFilter('medium',this)" data-i18n="medium">Medium</button>
+        <button class="seg-btn" data-f="low" onclick="setFilter('low',this)" data-i18n="low">Low</button>
+        <button class="seg-btn" data-f="done" onclick="setFilter('done',this)" data-i18n="done">Done</button>
+      </div>
+
+      <select class="sort-select" onchange="setSort(this.value)" id="sort-select">
+        <option value="priority" data-i18n="sort-priority">Priority</option>
+        <option value="due" data-i18n="sort-due">Due Date</option>
+        <option value="added" selected data-i18n="sort-added">Date Added</option>
+      </select>
+
+      <div class="search-wrap">
+        <input class="search-input" id="search-input" type="text" placeholder="חיפוש חופשי…" autocomplete="off" oninput="setSearch(this.value)" />
+      </div>
+
+      <div style="display:flex;gap:5px;margin-right:auto;">
+        <button onclick="exportData()" title="ייצוא JSON" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text2);font-family:inherit;font-size:11px;padding:5px 9px;border-radius:var(--radius-sm);cursor:pointer;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">⬇ Export</button>
+        <button onclick="importData()" title="ייבוא JSON" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text2);font-family:inherit;font-size:11px;padding:5px 9px;border-radius:var(--radius-sm);cursor:pointer;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">⬆ Import</button>
+      </div>
+
+    </div>
+
+    <div class="task-scroll" id="task-list"></div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <h3 data-i18n="delete-title">Delete Task?</h3>
+    <p data-i18n="delete-body">This will permanently remove the task. This action cannot be undone.</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" onclick="closeModal()" data-i18n="cancel">Cancel</button>
+      <button class="modal-del" onclick="confirmDel()" data-i18n="delete">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-bg" id="edit-modal" onclick="if(event.target===this)closeEdit()">
+  <div class="edit-modal">
+    <h3>✏️ עריכת משימה</h3>
+    <div>
+      <div class="edit-label">כותרת</div>
+      <input class="input-field" id="edit-title" type="text" />
+    </div>
+    <div>
+      <div class="edit-label">הערות</div>
+      <textarea class="input-field" id="edit-note" style="height:60px;resize:none;line-height:1.5;"></textarea>
+    </div>
+    <div>
+      <div class="edit-label">לקוח / חשבונית / ת.מ</div>
+      <input class="input-field" id="edit-ref" type="text" placeholder="מ.ז…" />
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;">
+        <input class="input-field" id="edit-client" type="text" placeholder="שם לקוח…" style="font-size:12px;" />
+        <input class="input-field" id="edit-docnum" type="text" placeholder="מס׳ חשבונית…" style="font-size:12px;" />
+      </div>
+    </div>
+    <div>
+      <div class="edit-label">עדיפות</div>
+      <div class="priority-row" id="edit-priority-row">
+        <button class="pri-btn" data-ep="critical" onclick="editSelP('critical')"><span class="swatch" style="background:var(--red)"></span>קריטי</button>
+        <button class="pri-btn" data-ep="high"     onclick="editSelP('high')"><span class="swatch" style="background:var(--orange)"></span>גבוה</button>
+        <button class="pri-btn" data-ep="medium"   onclick="editSelP('medium')"><span class="swatch" style="background:var(--yellow)"></span>בינוני</button>
+        <button class="pri-btn" data-ep="low"      onclick="editSelP('low')"><span class="swatch" style="background:var(--green)"></span>נמוך</button>
+      </div>
+    </div>
+    <div class="row-two">
+      <div>
+        <div class="edit-label">תאריך יעד</div>
+        <input class="input-field" id="edit-due" type="date" style="padding:7px 10px;font-size:12px;" />
+      </div>
+      <div>
+        <div class="edit-label">קטגוריה</div>
+        <select class="input-field sort-select" id="edit-cat" style="padding:7px 10px;font-size:12px;width:100%;">
+          <option value="">ללא</option>
+          <option value="Work">Work</option>
+          <option value="Personal">Personal</option>
+          <option value="Finance">Finance</option>
+          <option value="Health">Health</option>
+          <option value="Follow-up">Follow-up</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+    </div>
+    <div>
+      <div class="edit-label">כתובות מייל</div>
+      <div style="position:relative;">
+        <div class="email-input-wrap" id="edit-email-input-wrap" onclick="document.getElementById('edit-email-raw-input').focus()">
+          <div id="edit-email-badges"></div>
+          <input class="email-badge-input" id="edit-email-raw-input" type="email" placeholder="הוסף כתובת מייל…" autocomplete="off" />
+        </div>
+        <div class="email-suggestions" id="edit-email-suggestions"></div>
+      </div>
+    </div>
+    <div class="edit-modal-btns">
+      <button class="modal-cancel" onclick="closeEdit()">ביטול</button>
+      <button class="edit-save" onclick="saveEdit()">שמור שינויים</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden date picker -->
+<input type="date" id="hidden-date-input" />
+
+<!-- Reminder Modal -->
+<div class="modal-bg" id="remind-modal" onclick="if(event.target===this)closeRemindModal()">
+  <div class="edit-modal" style="max-width:380px;">
+    <h3 id="remind-modal-title">⏰ קבע תזכורת במייל</h3>
+    <div>
+      <div class="edit-label">תאריך ושעה</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;">
+        <div id="rm-dt-display" onclick="openRmDatePicker()" style="
+          background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);
+          padding:8px 12px;font-size:13px;color:var(--text2);cursor:pointer;
+          display:flex;align-items:center;gap:8px;transition:all 0.2s;
+        " onmouseover="this.style.borderColor='var(--blue)'" onmouseout="this.style.borderColor='var(--border2)'">
+          <span style="font-size:16px;">📅</span>
+          <span id="rm-dt-label" style="flex:1;">לחץ לבחירת תאריך ושעה</span>
+        </div>
+        <button onclick="clearRmDate()" title="נקה" style="
+          background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);
+          color:var(--text3);cursor:pointer;padding:8px 10px;font-size:13px;transition:all 0.15s;
+        " onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">✕</button>
+      </div>
+      <!-- hidden actual value -->
+      <input type="datetime-local" id="rm-remind-at" style="display:none;" onchange="updateRmDtLabel()" />
+    </div>
+
+    <!-- inline date picker popup -->
+    <div id="rm-datepicker-popup" style="display:none;background:#1e1e22;border:1px solid var(--border2);border-radius:12px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,0.6);">
+      <!-- Month nav -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <button onclick="rmCalNav(-1)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:14px;">‹</button>
+        <span id="rm-cal-title" style="font-size:13px;font-weight:600;color:var(--text);"></span>
+        <button onclick="rmCalNav(1)" style="background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;width:28px;height:28px;cursor:pointer;font-size:14px;">›</button>
+      </div>
+      <!-- Day headers -->
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;" id="rm-cal-headers"></div>
+      <!-- Calendar grid -->
+      <div id="rm-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:10px;"></div>
+      <!-- Time row -->
+      <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;align-items:center;gap:8px;">
+        <span style="font-size:13px;">🕐</span>
+        <select id="rm-hour" class="input-field sort-select" style="padding:5px 8px;font-size:13px;flex:1;"></select>
+        <span style="color:var(--text3);font-weight:700;">:</span>
+        <select id="rm-minute" class="input-field sort-select" style="padding:5px 8px;font-size:13px;flex:1;"></select>
+        <button onclick="confirmRmDate()" style="background:var(--orange);border:none;border-radius:6px;color:#fff;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">אישור ✓</button>
+      </div>
+    </div>
+
+    <div style="text-align:center;color:var(--text3);font-size:11px;margin:-4px 0;">— או —</div>
+    <div>
+      <div class="edit-label">שלח X לפני תאריך היעד</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <input class="input-field" id="rm-before-val" type="number" min="1" placeholder="כמות" style="padding:7px 10px;font-size:12px;" />
+        <select class="input-field sort-select" id="rm-before-unit" style="padding:7px 10px;font-size:12px;width:100%;">
+          <option value="hours">שעות</option>
+          <option value="days">ימים</option>
+        </select>
+      </div>
+    </div>
+    <div id="rm-due-warning" style="display:none;font-size:11px;color:var(--orange);">⚠️ למשימה זו אין תאריך יעד — תזכורת יחסית לא תפעל</div>
+    <div class="edit-modal-btns">
+      <button class="modal-cancel" onclick="closeRemindModal()">ביטול</button>
+      <button id="remind-clear-btn" onclick="clearReminder()" style="flex:1;padding:9px;border-radius:var(--radius-sm);background:transparent;border:1px solid var(--border2);color:var(--text3);font-family:inherit;font-size:13px;cursor:pointer;display:none;" onmouseover="this.style.color='var(--red)';this.style.borderColor='var(--red)'" onmouseout="this.style.color='var(--text3)';this.style.borderColor='var(--border2)'">🗑 Clear Reminder</button>
+      <button class="edit-save" onclick="saveReminder()" style="background:var(--orange);">שמור תזכורת</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Sort Modal -->
+<div id="sort-modal" onclick="if(event.target===this)closeSortModal()">
+  <div class="sort-modal-box">
+    <div class="sort-modal-title" id="sort-modal-title">סדר פריטים</div>
+    <div id="sort-list"></div>
+    <div class="sort-modal-footer">
+      <button class="sort-close-btn" onclick="closeSortModal()">סגור</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
